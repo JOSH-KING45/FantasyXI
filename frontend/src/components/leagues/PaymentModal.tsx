@@ -5,6 +5,7 @@ import { api, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { useWallet } from "@/context/WalletContext";
 import { TrustlineGuard } from "@/components/stellar/TrustlineGuard";
+import { Sep24Modal } from "@/components/stellar/Sep24Modal";
 import {
   IconClose,
   IconCopy,
@@ -14,6 +15,7 @@ import {
   IconWallet,
   IconChevronDown,
   IconChevronUp,
+  IconArrowRightLeft,
 } from "@/components/ui/Icons";
 import {
   depositToSorobanEscrow,
@@ -95,6 +97,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
   // Advanced / manual hash fallback state
   const [showManualFallback, setShowManualFallback] = useState<boolean>(false);
+  const [showSep24Modal, setShowSep24Modal] = useState<boolean>(false);
   const [manualTxHash, setManualTxHash] = useState<string>("");
   const [manualAddress, setManualAddress] = useState<string>("");
   const [isManualVerifying, setIsManualVerifying] = useState<boolean>(false);
@@ -566,6 +569,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     <IconWallet className="w-4 h-4 mr-2" />
                     Pay {requirement?.entryFee ?? entryFee} USDC
                   </Button>
+                  <button
+                    type="button"
+                    onClick={() => setShowSep24Modal(true)}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-[11px] font-bold text-emerald-300 transition-colors hover:bg-emerald-500/10"
+                  >
+                    <IconArrowRightLeft className="h-3.5 w-3.5" />
+                    Fund wallet with fiat (SEP-24)
+                  </button>
                   <p className="text-[11px] text-slate-500 text-center">
                     Invokes <code className="text-emerald-400">deposit(participant, league_id)</code> directly through your selected wallet.
                   </p>
@@ -650,6 +661,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           <span>Non-custodial Soroban escrow &bull; 100% on-chain verifiable</span>
         </div>
       </div>
+      <Sep24Modal
+        isOpen={showSep24Modal}
+        onClose={() => setShowSep24Modal(false)}
+        initialAccount={publicKey}
+      />
     </div>
   );
 };
